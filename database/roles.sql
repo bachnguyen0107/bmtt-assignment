@@ -25,16 +25,17 @@ GRANT CONNECT ON DATABASE uris TO uris_app;
 GRANT USAGE   ON SCHEMA public TO uris_app;
 
 -- ============================================================
--- 4. Quyền theo từng bảng (không DELETE ở bất kỳ đâu)
+-- 4. Quyền theo từng bảng (DELETE chỉ ở user_roles và enrollments)
 -- ============================================================
-GRANT SELECT                 ON roles       TO uris_app;  -- chỉ đọc, role cố định
-GRANT SELECT, INSERT, UPDATE ON users       TO uris_app;  -- đăng ký, sửa hồ sơ, khóa tài khoản
-GRANT SELECT, INSERT         ON user_roles  TO uris_app;  -- gán role (xem ghi chú về DELETE)
-GRANT SELECT, INSERT         ON students    TO uris_app;
-GRANT SELECT, INSERT, UPDATE ON courses     TO uris_app;
-GRANT SELECT, INSERT         ON enrollments TO uris_app;
-GRANT SELECT, INSERT, UPDATE ON grades      TO uris_app;
-GRANT SELECT, INSERT         ON audit_log   TO uris_app;  -- KHÔNG UPDATE/DELETE
+GRANT SELECT ON roles TO uris_app;  -- chỉ đọc, role cố định
+GRANT SELECT, INSERT ON users TO uris_app;
+GRANT UPDATE (full_name, email, phone, is_active) ON users TO uris_app;
+GRANT SELECT, INSERT, DELETE ON user_roles TO uris_app;
+GRANT SELECT, INSERT ON students TO uris_app;
+GRANT SELECT ON courses TO uris_app;
+GRANT SELECT, INSERT, DELETE ON enrollments TO uris_app;
+GRANT SELECT, INSERT, UPDATE ON grades TO uris_app;
+GRANT SELECT, INSERT ON audit_log TO uris_app;  -- KHÔNG UPDATE/DELETE
 
 -- ============================================================
 -- 5. Sequence: INSERT vào cột IDENTITY cần USAGE
