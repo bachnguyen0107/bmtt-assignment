@@ -3,10 +3,10 @@
 {% block content %}
   <h1>Users and roles</h1>
   <table border="1">
-    <tr><th>Id</th><th>Username</th><th>Active</th><th>Roles</th>{% if "admin" in g.roles %}<th>Actions</th>{% endif %}</tr>
+    <tr><th>Id</th><th>Username</th><th>Full name</th><th>Active</th><th>Roles</th>{% if "admin" in g.roles %}<th>Actions</th>{% endif %}</tr>
     {% for r in rows %}
       <tr>
-        <td>{{ r.id }}</td><td>{{ r.username }}</td>
+        <td>{{ r.id }}</td><td>{{ r.username }}</td><td>{{ r.full_name }}</td>
         <td>{{ "yes" if r.is_active else "no" }}</td><td>{{ r.roles }}</td>
         {% if "admin" in g.roles %}
           <td>

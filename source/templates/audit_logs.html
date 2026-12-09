@@ -8,7 +8,7 @@
       <tr>
         <td>{{ r.id }}</td><td>{{ r.ts.strftime("%Y-%m-%d %H:%M:%S") }}</td>
         <td>{{ r.actor or "-" }}</td><td>{{ r.event_type }}</td>
-        <td>{{ r.target or "" }}</td><td>{{ r.result }}</td>
+        <td>{{ labels.get(r.target, (r.target or "") | replace("user:", "")) }}</td><td>{{ r.result }}</td>
         <td>{{ r.details | tojson if r.details else "" }}</td>
       </tr>
     {% endfor %}

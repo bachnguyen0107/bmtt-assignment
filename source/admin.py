@@ -29,7 +29,8 @@ bp = Blueprint("admin", __name__)
 ph = PasswordHasher()
 
 
-# auditor: read-only views 
+# auditor: read-only views
+
 
 @bp.get("/audit-logs")
 @roles_required("auditor")
@@ -40,14 +41,27 @@ def audit_logs():
         FROM audit_log a LEFT JOIN users u ON u.id = a.actor_user_id
         ORDER BY a.id DESC LIMIT 500
         """).fetchall()
-    return render_template("audit_logs.html", rows=rows)
+    return render_template("audit_logs.html", rows=rows, labels=target_labels())
 
+# Readable names for log targets.
+def target_labels():
+    db = get_db()
+    labels = {}
+    for r in db.execute("SELECT id, username FROM users"):
+        labels[f"user:{r['id']}"] = r["username"]
+    for r in db.execute("SELECT s.id, s.student_code, u.full_name FROM students s JOIN users u ON u.id = s.user_id"):
+        labels[f"student:{r['id']}"] = f"{r['student_code']} {r['full_name']}"
+    for r in db.execute("SELECT id, code FROM courses"):
+        labels[f"course:{r['id']}"] = r["code"]
+    for r in db.execute("SELECT e.id, s.student_code, c.code FROM enrollments e JOIN students s ON s.id = e.student_id JOIN courses c ON c.id = e.course_id"):
+        labels[f"enrollment:{r['id']}"] = f"{r['student_code']} in {r['code']}"
+    return labels
 
 @bp.get("/access-control")
 @roles_required("auditor", "admin")
 def access_control():
     rows = get_db().execute("""
-        SELECT u.id, u.username, u.is_active,
+        SELECT u.id, u.username, u.full_name, u.is_active,
                COALESCE(string_agg(r.name, ', ' ORDER BY r.name), '') AS roles
         FROM users u
         LEFT JOIN user_roles ur ON ur.user_id = u.id
@@ -57,7 +71,8 @@ def access_control():
     return render_template("access_control.html", rows=rows)
 
 
-# administrator: accounts and roles 
+# administrator: accounts and roles
+
 
 @bp.get("/admin/users")
 @roles_required("admin")
