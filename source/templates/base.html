@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}URIS{% endblock %}</title>
+</head>
+<body>
+  <header>
+    <strong>University Records System</strong>
+    {% if g.user %}
+      | {{ g.user.full_name }} ({{ g.roles | sort | join(", ") }})
+      <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
+        <button type="submit">Log out</button>
+      </form>
+    {% endif %}
+  </header>
+  <hr>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

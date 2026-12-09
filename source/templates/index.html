@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
+  <h1>Welcome, {{ g.user.full_name }}</h1>
+  <p>Your roles: {{ g.roles | sort | join(", ") or "none" }}</p>
+{% endblock %}
