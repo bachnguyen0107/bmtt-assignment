@@ -6,7 +6,7 @@
 </head>
 <body>
   <header>
-    <strong>University Records System</strong>
+    <strong><a href="{{ url_for('index') }}">University Records System</a></strong>
     {% if g.user %}
       | {{ g.user.full_name }} ({{ g.roles | sort | join(", ") }})
       <form method="post" action="{{ url_for('auth.logout') }}" style="display:inline">
@@ -15,6 +15,9 @@
     {% endif %}
   </header>
   <hr>
+  {% for message in get_flashed_messages() %}
+    <p><em>{{ message }}</em></p>
+  {% endfor %}
   <main>
     {% block content %}{% endblock %}
   </main>

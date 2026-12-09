@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ course.code }} roster{% endblock %}
+{% block content %}
+  <h1>{{ course.code }} - {{ course.title }}</h1>
+  <table border="1">
+    <tr><th>Code</th><th>Name</th><th>Score</th>{% if can_grade %}<th>Set grade</th>{% endif %}</tr>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.student_code }}</td>
+        <td>{{ r.full_name }}</td>
+        <td>{{ r.score if r.score is not none else "-" }}</td>
+        {% if can_grade %}
+          <td>
+            <form method="post" action="{{ url_for('records.set_grade') }}">
+              <input type="hidden" name="enrollment_id" value="{{ r.enrollment_id }}">
+              <input name="score" size="5" required>
+              <button type="submit">Save</button>
+            </form>
+          </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </table>
+{% endblock %}

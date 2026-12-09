@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Students and enrollments{% endblock %}
+{% block content %}
+  <h1>Students</h1>
+  <form method="get">
+    <input name="q" value="{{ q }}" maxlength="64">
+    <button type="submit">Search</button>
+  </form>
+  <ul>
+    {% for s in students %}
+      <li><a href="{{ url_for('records.student_profile', student_id=s.id) }}">{{ s.student_code }} - {{ s.full_name }}</a> (id {{ s.id }})</li>
+    {% else %}
+      <li>No students found.</li>
+    {% endfor %}
+  </ul>
+
+  <h2>Create student record</h2>
+  <form method="post" action="{{ url_for('records.create_student') }}">
+    <label>User id <input name="user_id" required></label>
+    <label>Student code <input name="student_code" placeholder="SV0004" required></label>
+    <button type="submit">Create</button>
+  </form>
+
+  <h1>Enrollments</h1>
+  <form method="post" action="{{ url_for('records.create_enrollment') }}">
+    <label>Student id <input name="student_id" required></label>
+    <label>Course
+      <select name="course_id">
+        {% for c in courses %}<option value="{{ c.id }}">{{ c.code }} - {{ c.title }}</option>{% endfor %}
+      </select>
+    </label>
+    <button type="submit">Enroll</button>
+  </form>
+  <table border="1">
+    <tr><th>Course</th><th>Student</th><th>Score</th><th></th></tr>
+    {% for e in enrollments %}
+      <tr>
+        <td>{{ e.code }}</td><td>{{ e.student_code }}</td>
+        <td>{{ e.score if e.score is not none else "-" }}</td>
+        <td>
+          {% if e.score is none %}
+            <form method="post" action="{{ url_for('records.delete_enrollment', enrollment_id=e.id) }}">
+              <button type="submit">Remove</button>
+            </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+  </table>
+{% endblock %}

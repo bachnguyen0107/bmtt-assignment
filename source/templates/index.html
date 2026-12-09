@@ -2,4 +2,22 @@
 {% block content %}
   <h1>Welcome, {{ g.user.full_name }}</h1>
   <p>Your roles: {{ g.roles | sort | join(", ") or "none" }}</p>
+  <ul>
+    {% if student_id %}
+      <li><a href="{{ url_for('records.student_profile', student_id=student_id) }}">My profile</a></li>
+      <li><a href="{{ url_for('records.student_grades', student_id=student_id) }}">My grades</a></li>
+    {% endif %}
+    {% for c in courses %}
+      <li><a href="{{ url_for('records.course_roster', course_id=c.id) }}">{{ c.code }} roster</a></li>
+    {% endfor %}
+    {% if "registrar" in g.roles %}
+      <li><a href="{{ url_for('records.registrar_home') }}">Students and enrollments</a></li>
+    {% endif %}
+    {% if "auditor" in g.roles %}
+      <li><a href="{{ url_for('admin.audit_logs') }}">Audit logs</a></li>
+    {% endif %}
+    {% if "auditor" in g.roles or "admin" in g.roles %}
+      <li><a href="{{ url_for('admin.access_control') }}">Users and roles</a></li>
+    {% endif %}
+  </ul>
 {% endblock %}

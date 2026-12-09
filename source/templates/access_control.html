@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Users and roles{% endblock %}
+{% block content %}
+  <h1>Users and roles</h1>
+  <table border="1">
+    <tr><th>Id</th><th>Username</th><th>Active</th><th>Roles</th>{% if "admin" in g.roles %}<th>Actions</th>{% endif %}</tr>
+    {% for r in rows %}
+      <tr>
+        <td>{{ r.id }}</td><td>{{ r.username }}</td>
+        <td>{{ "yes" if r.is_active else "no" }}</td><td>{{ r.roles }}</td>
+        {% if "admin" in g.roles %}
+          <td>
+            <form method="post" action="{{ url_for('admin.assign_role', user_id=r.id) }}" style="display:inline">
+              <select name="role">
+                {% for role in ["student", "lecturer", "registrar", "auditor", "admin"] %}<option>{{ role }}</option>{% endfor %}
+              </select>
+              <button type="submit">Add role</button>
+            </form>
+            <form method="post" action="{{ url_for('admin.remove_role', user_id=r.id) }}" style="display:inline">
+              <select name="role">
+                {% for role in ["student", "lecturer", "registrar", "auditor", "admin"] %}<option>{{ role }}</option>{% endfor %}
+              </select>
+              <button type="submit">Remove role</button>
+            </form>
+            {% if r.is_active %}
+              <form method="post" action="{{ url_for('admin.disable_user', user_id=r.id) }}" style="display:inline">
+                <button type="submit">Disable</button>
+              </form>
+            {% endif %}
+          </td>
+        {% endif %}
+      </tr>
+    {% endfor %}
+  </table>
+
+  {% if "admin" in g.roles %}
+    <h2>Create user</h2>
+    <form method="post" action="{{ url_for('admin.create_user') }}">
+      <label>Username <input name="username" maxlength="64" required></label><br>
+      <label>Password <input name="password" type="password" minlength="8" maxlength="128" required></label><br>
+      <label>Full name <input name="full_name" maxlength="100" required></label><br>
+      <label>Email <input name="email" maxlength="254"></label><br>
+      <button type="submit">Create</button>
+    </form>
+  {% endif %}
+{% endblock %}
